@@ -20,7 +20,7 @@
             <field name="arch" type="xml">
                 <field name="partner_id" position="after">
                     <field name="is_societe_comptable"/>
-                    <field name="is_devise_tunisienne_id" optional="show"/>
+                    <field name="is_devise_tunisienne_id" invisible="1"/>
                     <field name="is_date_declaration" optional="show"/>
                     <field name="is_taux_change_tnd" optional="show"/>
                     <field name="is_montant_ht_tnd" optional="hide" sum="Total HT (TND)"/>

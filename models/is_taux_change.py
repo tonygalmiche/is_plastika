@@ -14,7 +14,7 @@ class is_taux_change(models.Model):
     date = fields.Date('Date', required=True, default=fields.Date.today)
     devise1_id = fields.Many2one('res.currency', 'Devise 1', required=True, default=lambda self: self.env.ref('base.EUR').id)
     devise2_id = fields.Many2one('res.currency', 'Devise 2', required=True)
-    taux = fields.Float('Taux de change', digits=(12, 6), required=True)
+    taux = fields.Float('Taux de change', digits=(12, 7), required=True)
 
     _sql_constraints = [
         ('unique_date_devises', 'UNIQUE(date, devise1_id, devise2_id)', 'Un taux de change existe déjà pour ce jour et ces devises')

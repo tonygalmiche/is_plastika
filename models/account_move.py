@@ -10,7 +10,7 @@ class account_move(models.Model):
 
     is_societe_comptable = fields.Selection(related='partner_id.is_societe_comptable', store=True, index=True)
     is_devise_tunisienne_id = fields.Many2one('res.currency', 'Devise Tunisienne', default=lambda self: self.env['res.currency'].search([('name', '=', 'TND')], limit=1).id)
-    is_taux_change_tnd = fields.Float('Taux de change', digits=(12, 4))
+    is_taux_change_tnd = fields.Float('Taux de change', digits=(12, 7))
     is_date_declaration = fields.Date('Date de déclaration douanière', copy=False, tracking=True,
         help="Factures PK en devise : taux de change (is.taux.change) pris à cette date au lieu de la date de facture")
     is_date_declaration_vsb = fields.Boolean('Date de déclaration douanière visible', compute='_compute_is_date_declaration_vsb',

@@ -5,7 +5,7 @@ from odoo import models, fields, api
 class is_facture_pk(models.Model):
     _inherit = 'is.facture.pk'
 
-    taux_devise_dinar = fields.Float(default=lambda self: self.env.company.get_taux_facturation_pk()[0])
+    taux_devise_dinar = fields.Float(digits=(12, 7), default=lambda self: self.env.company.get_taux_facturation_pk()[0])
     taux_commission   = fields.Float(default=lambda self: self.env.company.get_taux_facturation_pk()[1])
 
 

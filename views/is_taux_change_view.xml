@@ -57,7 +57,8 @@
             <field name="context">{'search_default_filter_this_month': 1}</field>
         </record>
 
-        <!-- Cron job pour récupérer le taux de change automatiquement chaque jour -->
+        <!-- Désactivé le 23/12/2026 : l'API ne donne que 2 décimales, les taux sont saisis à la main
+        Cron job pour récupérer le taux de change automatiquement chaque jour
         <record id="cron_recuperer_taux_change" model="ir.cron">
             <field name="name">Récupérer taux de change EUR/TND</field>
             <field name="model_id" ref="model_is_taux_change"/>
@@ -69,6 +70,7 @@
             <field name="active" eval="True"/>
             <field name="user_id" ref="base.user_root"/>
         </record>
+        -->
 
     </data>
 </odoo>

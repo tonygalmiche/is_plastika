@@ -250,8 +250,8 @@ class product_pricelist(models.Model):
                 taux_commission   = ligne_taux.taux_commission
                 version = self.env['product.pricelist.version'].with_context(**{CONTEXTE_MAJ_LISTE_GRAY: True}).create({
                     'pricelist_id': liste.id,
-                    'name'        : '%s-%gdt +commission %g%%' % (
-                        date_debut.year, round(taux_devise_dinar, 4), round((taux_commission - 1) * 100, 2)
+                    'name'        : '%s-%.10gdt +commission %g%%' % (
+                        date_debut.year, round(taux_devise_dinar, 7), round((taux_commission - 1) * 100, 2)
                     ),
                     'date_start'  : date_debut,
                     'date_end'    : date_fin,

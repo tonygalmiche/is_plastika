@@ -10,7 +10,7 @@ class is_taux_facturation_pk(models.Model):
 
     company_id        = fields.Many2one('res.company', 'Société', required=True, ondelete='cascade', index=True)
     date_debut        = fields.Date('Date de début', required=True, index=True)
-    taux_devise_dinar = fields.Float('Taux devise dinar' , digits=(12, 4), required=True)
+    taux_devise_dinar = fields.Float('Taux devise dinar' , digits=(12, 7), required=True)
     taux_commission   = fields.Float('Taux de commission', digits=(12, 4), required=True)
 
     _sql_constraints = [
@@ -21,6 +21,7 @@ class is_taux_facturation_pk(models.Model):
 class res_company(models.Model):
     _inherit = 'res.company'
 
+    is_taux_devise_dinar       = fields.Float(digits=(12, 7))
     is_taux_facturation_pk_ids = fields.One2many('is.taux.facturation.pk', 'company_id', 'Taux devise dinar et commission')
     is_maj_listes_gray_vsb     = fields.Boolean('Mise à jour des listes de prix Gray possible', compute='_compute_is_maj_listes_gray_vsb')
     is_client_gray_pk_id       = fields.Many2one('res.partner', 'Client Gray de PK',

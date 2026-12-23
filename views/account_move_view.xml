@@ -23,6 +23,8 @@
                     <field name="is_devise_tunisienne_id" optional="show"/>
                     <field name="is_date_declaration" optional="show"/>
                     <field name="is_taux_change_tnd" optional="show"/>
+                    <field name="is_montant_ht_tnd" optional="hide" sum="Total HT (TND)"/>
+                    <field name="is_montant_ttc_tnd" optional="hide" sum="Total TTC (TND)"/>
                     <field name="is_total_mp" optional="show"/>
                     <field name="is_total_amt" optional="show"/>
                     <field name="is_total_service" optional="show"/>

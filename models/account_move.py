@@ -16,6 +16,22 @@ class account_move(models.Model):
         help="Factures PK en devise : le taux de change est renseigné uniquement quand cette date est renseignée ou modifiée")
     is_date_declaration_vsb = fields.Boolean('Date de déclaration douanière visible', compute='_compute_is_date_declaration_vsb',
         help="Facture Plasti-ka dans une autre devise que le TND")
+    is_montant_ht_tnd  = fields.Float('HT signé (TND)' , digits=(14, 3), compute='_compute_is_montants_tnd', store=True,
+        help="Facture client Plasti-ka : montant HT × taux de change (négatif pour un avoir), 0 sans taux de change")
+    is_montant_ttc_tnd = fields.Float('TTC signé (TND)', digits=(14, 3), compute='_compute_is_montants_tnd', store=True,
+        help="Facture client Plasti-ka : montant TTC × taux de change (négatif pour un avoir), 0 sans taux de change")
+
+
+    @api.depends('move_type', 'is_societe_comptable', 'amount_untaxed', 'amount_total', 'currency_id', 'is_devise_tunisienne_id', 'is_taux_change_tnd')
+    def _compute_is_montants_tnd(self):
+        for obj in self:
+            taux = 0
+            if obj.is_societe_comptable == 'plasti_ka' and obj.move_type in ('out_invoice', 'out_refund'):
+                taux = 1 if obj.currency_id == obj.is_devise_tunisienne_id else obj.is_taux_change_tnd
+                if obj.move_type == 'out_refund':
+                    taux = -taux
+            obj.is_montant_ht_tnd  = obj.amount_untaxed * taux
+            obj.is_montant_ttc_tnd = obj.amount_total * taux
 
 
     @api.depends('is_societe_comptable', 'currency_id', 'is_devise_tunisienne_id')

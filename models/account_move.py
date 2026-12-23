@@ -10,9 +10,10 @@ class account_move(models.Model):
 
     is_societe_comptable = fields.Selection(related='partner_id.is_societe_comptable', store=True, index=True)
     is_devise_tunisienne_id = fields.Many2one('res.currency', 'Devise Tunisienne', default=lambda self: self.env['res.currency'].search([('name', '=', 'TND')], limit=1).id)
-    is_taux_change_tnd = fields.Float('Taux de change', digits=(12, 7))
+    is_taux_change_tnd = fields.Float('Taux de change', digits=(12, 7), copy=False,
+        help="Taux de change vente (menu Facturation PK / Taux de change) à la date de déclaration douanière, sinon dernier taux connu avant")
     is_date_declaration = fields.Date('Date de déclaration douanière', copy=False, tracking=True,
-        help="Factures PK en devise : taux de change (is.taux.change) pris à cette date au lieu de la date de facture")
+        help="Factures PK en devise : le taux de change est renseigné uniquement quand cette date est renseignée ou modifiée")
     is_date_declaration_vsb = fields.Boolean('Date de déclaration douanière visible', compute='_compute_is_date_declaration_vsb',
         help="Facture Plasti-ka dans une autre devise que le TND")
 
@@ -96,7 +97,6 @@ class account_move(models.Model):
                 'invoice_origin': ', '.join(f.supplier_invoice_number or f.name for f in factures_fournisseur),
                 'invoice_line_ids': lignes,
             })
-            facture_gray._fill_taux_change()
             factures_fournisseur.write({'is_facture_refacturation_id': facture_gray.id})
             for facture in factures_fournisseur:
                 facture.message_post(body=Markup("Facture refacturée à Gray : %s") % facture_gray._get_html_link(title="facture client"))
@@ -177,7 +177,9 @@ class account_move(models.Model):
             devise = self.env['purchase.order.line'].browse(ligne_ids).mapped('order_id.currency_id')[:1]
             if devise:
                 vals['currency_id'] = devise.id
-        return super().create(vals_list)
+        moves = super().create(vals_list)
+        moves.filtered(lambda m: m.is_date_declaration and m.is_societe_comptable == 'plasti_ka')._fill_taux_change()
+        return moves
 
 
     def imprimer_simple_double(self):
@@ -194,10 +196,10 @@ class account_move(models.Model):
         return action
 
     def _fill_taux_change(self):
-        """Taux de change de la devise de la facture en TND (is.taux.change) à la date de déclaration douanière, sinon à la date
-        de facture : dernier taux connu à cette date ou avant (week-end, jour férié) ; 0 si facture en TND ou sans taux"""
+        """Taux de change de la devise de la facture en TND (is.taux.change) à la date de déclaration douanière :
+        dernier taux connu à cette date ou avant (week-end, jour férié) ; 0 si facture en TND, sans date de déclaration ou sans taux"""
         for move in self:
-            date = move.is_date_declaration or move.invoice_date
+            date = move.is_date_declaration
             taux = self.env['is.taux.change']
             if date and move.is_devise_tunisienne_id and move.currency_id != move.is_devise_tunisienne_id:
                 taux = taux.search([
@@ -207,14 +209,14 @@ class account_move(models.Model):
                 ], order='date desc', limit=1)
             move.is_taux_change_tnd = taux.taux if taux else 0.0
 
-    @api.onchange('invoice_date', 'is_date_declaration', 'currency_id')
-    def _onchange_invoice_date_taux_change(self):
+    @api.onchange('is_date_declaration')
+    def _onchange_date_declaration_taux_change(self):
         self._fill_taux_change()
 
     def write(self, vals):
-        "Taux de change recalculé quand la date de facture, la date de déclaration douanière ou la devise change (aussi après validation)"
+        "Taux de change recalculé uniquement quand la date de déclaration douanière change (aussi après validation)"
         res = super().write(vals)
-        if {'invoice_date', 'is_date_declaration', 'currency_id'} & set(vals):
+        if 'is_date_declaration' in vals:
             self.filtered(lambda m: m.is_societe_comptable == 'plasti_ka')._fill_taux_change()
         return res
 
